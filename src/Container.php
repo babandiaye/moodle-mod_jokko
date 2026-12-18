@@ -52,8 +52,36 @@ final class Container
             return Plugin\Application\Configuration::fromObject($object);
         });
 
+        $this->define(Matrix\Application\Logger::class, static function (): Matrix\Application\Logger {
+            return new Plugin\Infrastructure\MoodleLogger();
+        });
+
+        $this->define(Matrix\Application\Cache::class, static function (self $container): Matrix\Application\Cache {
+            $configuration = $container->configuration();
+
+            // Empreinte du serveur ET du jeton : changer l'un des deux dans les
+            // réglages relit whoami/capabilities au lieu du cache.
+            return new Plugin\Infrastructure\MoodleCache(\sha1(\sprintf(
+                '%s|%s',
+                $configuration->homeserverUrl()->toString(),
+                $configuration->accessToken()->toString(),
+            )));
+        });
+
+        $this->define(Matrix\Application\ServerCapabilities::class, static function (self $container): Matrix\Application\ServerCapabilities {
+            return new Matrix\Application\ServerCapabilities(
+                $container->api(),
+                $container->resolve(Matrix\Application\Cache::class),
+                $container->resolve(Matrix\Application\Logger::class),
+            );
+        });
+
         $this->define(Matrix\Application\RoomService::class, static function (self $container): Matrix\Application\RoomService {
-            return new Matrix\Application\RoomService($container->api());
+            return new Matrix\Application\RoomService(
+                $container->api(),
+                $container->resolve(Matrix\Application\ServerCapabilities::class),
+                $container->resolve(Matrix\Application\Logger::class),
+            );
         });
 
         $this->define(Plugin\Application\ModuleService::class, static function (self $container): Plugin\Application\ModuleService {

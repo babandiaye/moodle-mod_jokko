@@ -25,6 +25,16 @@ interface Api
     public function whoAmI(): Matrix\Domain\UserId;
 
     /**
+     * Corps brut de la réponse (le champ utile est
+     * capabilities["m.room_versions"]["default"]).
+     *
+     * @see https://spec.matrix.org/latest/client-server-api/#get_matrixclientv3capabilities
+     *
+     * @return array<string, mixed>
+     */
+    public function capabilities(): array;
+
+    /**
      * @see https://matrix.org/docs/api/client-server/#post-/_matrix/client/v3/createRoom
      * @see https://spec.matrix.org/latest/client-server-api/#post_matrixclientv3createroom
      */
@@ -57,6 +67,18 @@ interface Api
         Matrix\Domain\EventType $eventType,
         Matrix\Domain\StateKey $stateKey
     );
+
+    /**
+     * Comme getState(), mais renvoie l'événement complet (sender, content...)
+     * grâce à ?format=event, et non seulement son contenu.
+     *
+     * @return array<string, mixed>
+     */
+    public function getStateEvent(
+        Matrix\Domain\RoomId $roomId,
+        Matrix\Domain\EventType $eventType,
+        Matrix\Domain\StateKey $stateKey
+    ): array;
 
     /**
      * @see https://matrix.org/docs/api/client-server/#put-/_matrix/client/v3/rooms/-roomId-/state/-eventType-/-stateKey-

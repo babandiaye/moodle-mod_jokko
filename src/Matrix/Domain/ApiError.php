@@ -21,14 +21,20 @@ namespace mod_matrix\Matrix\Domain;
 final class ApiError extends \RuntimeException
 {
     private $errorCode;
+    private $errorMessage;
+    private $httpStatusCode;
 
     private function __construct(
         string $message,
-        string $errorCode
+        string $errorCode,
+        string $errorMessage,
+        int $httpStatusCode
     ) {
         parent::__construct($message);
 
         $this->errorCode = $errorCode;
+        $this->errorMessage = $errorMessage;
+        $this->httpStatusCode = $httpStatusCode;
     }
 
     public static function fromResponse(
@@ -55,11 +61,26 @@ Error message
 
 TXT,
             $errorCode,
+            $errorMessage,
+            $httpStatusCode,
         );
     }
 
     public function errorCode(): string
     {
         return $this->errorCode;
+    }
+
+    /**
+     * Champ "error" de la réponse Matrix, tel quel.
+     */
+    public function errorMessage(): string
+    {
+        return $this->errorMessage;
+    }
+
+    public function httpStatusCode(): int
+    {
+        return $this->httpStatusCode;
     }
 }

@@ -28,6 +28,17 @@ final class HttpClientBasedApi implements Matrix\Application\Api
         return Matrix\Domain\UserId::fromString($r['user_id']);
     }
 
+    public function capabilities(): array
+    {
+        $r = $this->httpClient->get('/_matrix/client/v3/capabilities');
+
+        if (!\is_array($r)) {
+            throw new \RuntimeException('Unexpected response from /capabilities: JSON object expected.');
+        }
+
+        return $r;
+    }
+
     public function createRoom(array $options): Matrix\Domain\RoomId
     {
         $r = $this->httpClient->post(
@@ -79,6 +90,25 @@ final class HttpClientBasedApi implements Matrix\Application\Api
             \urlencode($eventType->toString()),
             \urlencode($stateKey->toString()),
         ));
+    }
+
+    public function getStateEvent(
+        Matrix\Domain\RoomId $roomId,
+        Matrix\Domain\EventType $eventType,
+        Matrix\Domain\StateKey $stateKey
+    ): array {
+        $r = $this->httpClient->get(\sprintf(
+            '/_matrix/client/r0/rooms/%s/state/%s/%s?format=event',
+            \urlencode($roomId->toString()),
+            \urlencode($eventType->toString()),
+            \urlencode($stateKey->toString()),
+        ));
+
+        if (!\is_array($r)) {
+            throw new \RuntimeException('Unexpected response when reading a state event: JSON object expected.');
+        }
+
+        return $r;
     }
 
     public function setState(

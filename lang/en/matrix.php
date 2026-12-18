@@ -26,6 +26,7 @@ $string = \array_merge($string, [
     'modulenameplural' => 'Jokko',
     'pluginadministration' => 'Jokko administration',
     'pluginname' => 'Jokko',
+    'cachedef_serverinfo' => 'Matrix server information (plugin account, default room version)',
     // classes/privacy/provider.php
     Plugin\Infrastructure\Internationalization::PRIVACY_METADATA_MATRIX_USER_ID_DATA => 'The Jokko user identifier as provided by the user',
     Plugin\Infrastructure\Internationalization::PRIVACY_METADATA_MATRIX_USER_ID_DATAFORMAT => 'The format in which the Jokko user identifier is stored in the database',
